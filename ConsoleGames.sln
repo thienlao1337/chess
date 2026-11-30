@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{79EDF465-BCCD-4D3C-B9E8-1E9C38BCFDF4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chess.Engine", "src\Chess.Engine\Chess.Engine.csproj", "{4A80151F-DF50-47D4-88DE-343D51500FF8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chess.Cli", "src\Chess.Cli\Chess.Cli.csproj", "{027ABDF4-A274-4E33-9516-053C2AF6BC2C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tetris", "src\Tetris\Tetris.csproj", "{11CF41A9-1054-4C82-BA3F-1DA23F209826}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{03B5C023-12B3-431E-B3E9-667B42F26F52}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chess.Engine.Tests", "tests\Chess.Engine.Tests\Chess.Engine.Tests.csproj", "{6DD70888-6F04-47F2-A4BD-6EA77157C715}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4A80151F-DF50-47D4-88DE-343D51500FF8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A80151F-DF50-47D4-88DE-343D51500FF8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A80151F-DF50-47D4-88DE-343D51500FF8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A80151F-DF50-47D4-88DE-343D51500FF8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{027ABDF4-A274-4E33-9516-053C2AF6BC2C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{027ABDF4-A274-4E33-9516-053C2AF6BC2C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{027ABDF4-A274-4E33-9516-053C2AF6BC2C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{027ABDF4-A274-4E33-9516-053C2AF6BC2C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11CF41A9-1054-4C82-BA3F-1DA23F209826}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11CF41A9-1054-4C82-BA3F-1DA23F209826}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11CF41A9-1054-4C82-BA3F-1DA23F209826}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11CF41A9-1054-4C82-BA3F-1DA23F209826}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6DD70888-6F04-47F2-A4BD-6EA77157C715}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6DD70888-6F04-47F2-A4BD-6EA77157C715}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6DD70888-6F04-47F2-A4BD-6EA77157C715}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6DD70888-6F04-47F2-A4BD-6EA77157C715}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{4A80151F-DF50-47D4-88DE-343D51500FF8} = {79EDF465-BCCD-4D3C-B9E8-1E9C38BCFDF4}
+		{027ABDF4-A274-4E33-9516-053C2AF6BC2C} = {79EDF465-BCCD-4D3C-B9E8-1E9C38BCFDF4}
+		{11CF41A9-1054-4C82-BA3F-1DA23F209826} = {79EDF465-BCCD-4D3C-B9E8-1E9C38BCFDF4}
+		{6DD70888-6F04-47F2-A4BD-6EA77157C715} = {03B5C023-12B3-431E-B3E9-667B42F26F52}
+	EndGlobalSection
+EndGlobal
