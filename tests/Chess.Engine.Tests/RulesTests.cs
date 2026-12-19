@@ -34,8 +34,24 @@ public class RulesTests
     [InlineData("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP w KQkq - 0 1")]   // 7 ranks
     [InlineData("rnbqkbnr/pppppppp/9/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")] // 9 squares
     [InlineData("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR x KQkq - 0 1")] // bad side
+    [InlineData("8/8/8/8/8/8/8/8 w - - 0 1")]                              // no kings
+    [InlineData("4k3/8/8/8/8/8/8/4K2K w - - 0 1")]                         // two white kings
+    [InlineData("P3k3/8/8/8/8/8/8/4K3 w - - 0 1")]                         // pawn on the last rank
+    [InlineData("4k2R/8/8/8/8/8/8/4K3 w - - 0 1")]                         // black in check, white to move
+    [InlineData("4k3/8/8/8/8/8/8/4K3 w - e3 0 1")]                         // en passant on the wrong rank
+    [InlineData("4k3/8/8/8/8/8/8/4K3 w - - -5 1")]                         // negative halfmove clock
+    [InlineData("4k3/8/8/8/8/8/8/4K3 w - - x 1")]                          // non-numeric clock
+    [InlineData("4k3/8/8/8/8/8/8/4K3 w - - 0 0")]                          // fullmove starts at 1
     public void Invalid_fen_is_rejected(string fen) =>
         Assert.Throws<FormatException>(() => Position.FromFen(fen));
+
+    [Fact]
+    public void Castling_rights_without_the_king_or_rook_at_home_are_dropped()
+    {
+        Position p = Position.FromFen("r3k3/8/8/8/8/8/8/4K2R w KQkq - 0 1");
+        Assert.Equal(CastlingRights.WhiteKingside | CastlingRights.BlackQueenside, p.Castling);
+        Assert.Equal("r3k3/8/8/8/8/8/8/4K2R w Kq - 0 1", p.ToFen());
+    }
 
     [Fact]
     public void Scholars_mate_is_checkmate_and_white_wins()

@@ -38,8 +38,8 @@ is strong evidence that move generation is correct:
 | Position 5 | 3 | 62,379 | promotion with discovered check |
 | Position 6 | 3 | 89,890 | dense middlegame |
 
-On top of perft, 28 rule tests cover the cases perft can't see: SAN output, draw rules, FEN parsing errors,
-castling rights after a rook is captured, input parsing and undo. 39 tests in total, run by GitHub Actions on every push.
+On top of perft, 37 rule tests cover the cases perft can't see: SAN output, draw rules, FEN validation (impossible positions are rejected),
+castling rights after a rook is captured, input parsing and undo. 48 tests in total, run by GitHub Actions on every push.
 
 ## Design
 

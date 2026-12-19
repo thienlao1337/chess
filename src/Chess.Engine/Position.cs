@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Chess.Engine;
@@ -119,10 +120,73 @@ public sealed class Position
         }
 
         int? ep = parts[3] == "-" ? null : Square.Parse(parts[3]);
-        int halfmove = parts.Length > 4 ? int.Parse(parts[4]) : 0;
-        int fullmove = parts.Length > 5 ? int.Parse(parts[5]) : 1;
+        if (ep is int epSquare && Square.Rank(epSquare) != (side == Color.White ? 5 : 2))
+        {
+            throw new FormatException($"En passant square '{parts[3]}' is impossible with {side} to move.");
+        }
+
+        int halfmove = parts.Length > 4 ? ParseClock(parts[4], "Halfmove clock", min: 0) : 0;
+        int fullmove = parts.Length > 5 ? ParseClock(parts[5], "Fullmove number", min: 1) : 1;
+
+        ValidatePlacement(squares, side);
+        castling &= PossibleCastling(squares);
 
         return new Position(squares, side, castling, ep, halfmove, fullmove);
+    }
+
+    private static int ParseClock(string text, string name, int min)
+    {
+        if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int value) || value < min)
+        {
+            throw new FormatException($"{name} must be a whole number of at least {min}, got '{text}'.");
+        }
+        return value;
+    }
+
+    /// <summary>Rejects placements no game can reach, which the move generator is not built for.</summary>
+    private static void ValidatePlacement(Piece[] squares, Color side)
+    {
+        foreach (Color color in new[] { Color.White, Color.Black })
+        {
+            int kings = squares.Count(p => p.Type == PieceType.King && p.Color == color);
+            if (kings != 1)
+            {
+                throw new FormatException($"{color} must have exactly one king, found {kings}.");
+            }
+        }
+
+        for (int file = 0; file < 8; file++)
+        {
+            if (squares[Square.At(file, 0)].Type == PieceType.Pawn || squares[Square.At(file, 7)].Type == PieceType.Pawn)
+            {
+                throw new FormatException("Pawns cannot stand on the first or last rank.");
+            }
+        }
+
+        var position = new Position(squares, side, CastlingRights.None, null, 0, 1);
+        if (position.IsInCheck(side.Opposite()))
+        {
+            throw new FormatException($"{side.Opposite()} is in check but it is {side}'s move.");
+        }
+    }
+
+    /// <summary>Castling rights only survive while the king and that rook are still on their home squares.</summary>
+    private static CastlingRights PossibleCastling(Piece[] squares)
+    {
+        bool Has(string square, PieceType type, Color color) => squares[Square.Parse(square)] == new Piece(type, color);
+
+        CastlingRights possible = CastlingRights.None;
+        if (Has("e1", PieceType.King, Color.White))
+        {
+            if (Has("h1", PieceType.Rook, Color.White)) possible |= CastlingRights.WhiteKingside;
+            if (Has("a1", PieceType.Rook, Color.White)) possible |= CastlingRights.WhiteQueenside;
+        }
+        if (Has("e8", PieceType.King, Color.Black))
+        {
+            if (Has("h8", PieceType.Rook, Color.Black)) possible |= CastlingRights.BlackKingside;
+            if (Has("a8", PieceType.Rook, Color.Black)) possible |= CastlingRights.BlackQueenside;
+        }
+        return possible;
     }
 
     public string ToFen()
