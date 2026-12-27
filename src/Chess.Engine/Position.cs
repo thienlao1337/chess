@@ -25,6 +25,7 @@ public sealed class Position
         { PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight };
 
     private readonly Piece[] board;
+    private string? repetitionKey; // built on demand, compared often
 
     private Position(Piece[] board, Color sideToMove, CastlingRights castling, int? enPassant, int halfmoveClock, int fullmoveNumber)
     {
@@ -203,9 +204,13 @@ public sealed class Position
     /// </summary>
     public string RepetitionKey()
     {
-        var sb = new StringBuilder();
-        AppendPlacementSideCastlingEp(sb);
-        return sb.ToString();
+        if (repetitionKey is null)
+        {
+            var sb = new StringBuilder();
+            AppendPlacementSideCastlingEp(sb);
+            repetitionKey = sb.ToString();
+        }
+        return repetitionKey;
     }
 
     private void AppendPlacementSideCastlingEp(StringBuilder sb)
@@ -350,7 +355,8 @@ public sealed class Position
         return legal;
     }
 
-    private List<Move> PseudoLegalMoves()
+    /// <summary>Moves that follow the pieces' rules but may leave the own king in check.</summary>
+    internal List<Move> PseudoLegalMoves()
     {
         var moves = new List<Move>(64);
         Color us = SideToMove;

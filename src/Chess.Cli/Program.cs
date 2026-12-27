@@ -3,7 +3,7 @@ using Chess.Engine;
 
 namespace Chess.Cli;
 
-/// <summary>Two-player chess in the terminal, on top of <see cref="Chess.Engine"/>.</summary>
+/// <summary>Chess in the terminal, for two players or against the computer.</summary>
 public static class Program
 {
     private const string Help = """
@@ -34,6 +34,19 @@ public static class Program
             }
         }
 
+        Level? computer = null; // plays Black
+        int computerIndex = Array.IndexOf(args, "--computer");
+        if (computerIndex >= 0)
+        {
+            string name = computerIndex + 1 < args.Length ? args[computerIndex + 1] : "";
+            if (!Enum.TryParse(name, ignoreCase: true, out Level level) || !Enum.IsDefined(level))
+            {
+                Console.Error.WriteLine("--computer needs a level: easy, medium or hard.");
+                return 1;
+            }
+            computer = level;
+        }
+
         bool color = !args.Contains("--no-color") && Environment.GetEnvironmentVariable("NO_COLOR") is null;
         var renderer = new BoardRenderer(color);
         var game = new Game(start);
@@ -44,6 +57,10 @@ public static class Program
 
         while (true)
         {
+            if (computer is Level strength && !game.IsOver && game.Position.SideToMove == Color.Black)
+            {
+                game.TryPlay(ComputerPlayer.ChooseMove(game, strength).ToUci(), out lastMove);
+            }
             Console.WriteLine();
             Console.WriteLine(renderer.Render(game.Position, flipped));
             if (lastMove is not null)
@@ -59,7 +76,7 @@ public static class Program
             }
             else
             {
-                string check = game.Position.IsInCheck() ? " — check!" : "";
+                string check = game.Position.IsInCheck() ? ", check!" : "";
                 Console.WriteLine($"  {game.Position.SideToMove} to move{check}");
             }
 
@@ -90,6 +107,10 @@ public static class Program
                     if (!game.Undo())
                     {
                         Console.WriteLine("  Nothing to undo.");
+                    }
+                    else if (computer is not null && game.Position.SideToMove == Color.Black)
+                    {
+                        game.Undo(); // the computer's move and the one it answered
                     }
                     lastMove = game.SanMoves.Count > 0 ? game.SanMoves[^1] : null;
                     break;
@@ -123,11 +144,11 @@ public static class Program
 
     private static string Describe(Game game) => game.Status switch
     {
-        GameStatus.Checkmate => $"Checkmate — {game.Position.SideToMove.Opposite()} wins.",
-        GameStatus.Stalemate => "Stalemate — draw.",
-        GameStatus.FiftyMoveRule => "Fifty moves without a capture or pawn move — draw.",
-        GameStatus.ThreefoldRepetition => "Threefold repetition — draw.",
-        GameStatus.InsufficientMaterial => "Insufficient material — draw.",
+        GameStatus.Checkmate => $"Checkmate, {game.Position.SideToMove.Opposite()} wins.",
+        GameStatus.Stalemate => "Stalemate, draw.",
+        GameStatus.FiftyMoveRule => "Fifty moves without a capture or pawn move, draw.",
+        GameStatus.ThreefoldRepetition => "Threefold repetition, draw.",
+        GameStatus.InsufficientMaterial => "Insufficient material, draw.",
         GameStatus.Resigned => $"{game.Position.SideToMove} resigned.",
         _ => "",
     };

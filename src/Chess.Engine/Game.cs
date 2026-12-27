@@ -18,6 +18,7 @@ public sealed class Game
 {
     private readonly List<Position> positions = new();
     private readonly List<string> sanMoves = new();
+    private readonly List<Move> moves = new();
     private Color? resignedBy;
 
     public Game(Position? start = null)
@@ -27,7 +28,12 @@ public sealed class Game
 
     public Position Position => positions[^1];
 
+    /// <summary>Every position before the current one, oldest first.</summary>
+    public IEnumerable<Position> EarlierPositions => positions.Take(positions.Count - 1);
+
     public IReadOnlyList<string> SanMoves => sanMoves;
+
+    public IReadOnlyList<Move> Moves => moves;
 
     public GameStatus Status
     {
@@ -76,6 +82,7 @@ public sealed class Game
         }
         san = Notation.ToSan(Position, move.Value);
         sanMoves.Add(san);
+        moves.Add(move.Value);
         positions.Add(Position.Apply(move.Value));
         return true;
     }
@@ -93,10 +100,15 @@ public sealed class Game
         }
         positions.RemoveAt(positions.Count - 1);
         sanMoves.RemoveAt(sanMoves.Count - 1);
+        moves.RemoveAt(moves.Count - 1);
         return true;
     }
 
-    public void Resign() => resignedBy ??= Position.SideToMove;
+    /// <summary>Resigns for the side to move, or for the given side: either player may give up at any time.</summary>
+    public void Resign(Color? by = null)
+    {
+        if (!IsOver) resignedBy = by ?? Position.SideToMove;
+    }
 
     /// <summary>The move list in PGN movetext form, e.g. <c>1. e4 e5 2. Nf3 Nc6 *</c>.</summary>
     public string ToPgnMovetext()
